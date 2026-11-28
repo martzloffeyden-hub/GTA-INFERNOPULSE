@@ -1,0 +1,871 @@
+{
+  "name": "InfernoPulse Cinematic",
+  "repo": "GTA-INFERNOPULSE",
+  "assembly": "InfernoPulseChaos",
+  "category": "spectacle",
+  "tagline": "Fires that ignite, rage and spread with wind and terrain, with a cinematic camera",
+  "summary": "A fire engine for story mode: fires go through ignition, growth, inferno, decay and smolder, spread with the wind and slope, set vehicles alight in chain reactions and make pedestrians flee or film. Optional modes add an apocalypse sequence, a three-act story director and a cinematic camera that films the biggest blaze.",
+  "highlights": [
+    "Five-stage fires with hysteresis, firestorms when two infernos merge, and Rothermel-style real spread",
+    "Chain reaction: burning vehicles fall apart in steps (tyres, glass, bonnet, tank) and ignite neighbours",
+    "Quality governor (LOW to ULTRA, AUTO) tuned for integrated graphics, with PTFX back-off and circuit breaker",
+    "TITAN preset: fast 75 ms scans and larger particle budgets for dense, realistic fire",
+    "STORY DIRECTOR (seeded three acts), APOCALYPSE mode and a six-shot cinematic camera",
+    "One clean-up path: every world change is restored on Shift+L, abort, safety stop or save load"
+  ],
+  "how_it_works": "A partial-class SHVDN3 script runs a time-sliced scheduler: one job per frame. Fire.cs keeps clusters of native script fires driven by a pure stage model; Fx.cs manages looped PTFX layers under per-level budgets with back-off; World.cs makes vehicles and pedestrians react to heat; Wildfire.cs advances the front by a simplified Rothermel rate of spread. A frame-time governor changes the quality level. Everything created by the mod is registered so Shutdown can remove it from a single path.",
+  "controls": [
+    {
+      "keys": "N",
+      "action": "NORMAL mode (also re-enables the mod)"
+    },
+    {
+      "keys": "Shift+N",
+      "action": "CHAOS mode: all loaded vehicles in the streamed world"
+    },
+    {
+      "keys": "Shift+K",
+      "action": "Ground fire demo in front of the player"
+    },
+    {
+      "keys": "Shift+J",
+      "action": "Vehicle fire demo"
+    },
+    {
+      "keys": "Shift+P",
+      "action": "APOCALYPSE mode on/off"
+    },
+    {
+      "keys": "Shift+H",
+      "action": "Cinematic camera on/off"
+    },
+    {
+      "keys": "Shift+V",
+      "action": "STORY DIRECTOR scenario start/stop"
+    },
+    {
+      "keys": "Shift+M",
+      "action": "Cycle quality: AUTO, LOW, MEDIUM, HIGH, ULTRA"
+    },
+    {
+      "keys": "Shift+O",
+      "action": "Status banner (fires, FX, fps)"
+    },
+    {
+      "keys": "Shift+L",
+      "action": "Mod on/off with full clean-up"
+    },
+    {
+      "keys": "Delete",
+      "action": "Emergency stop (shared with FuelShock)"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "ScriptHookVDotNet 3",
+      "version": "3.7.0 nightly (built against nightly.188)",
+      "required": true
+    }
+  ],
+  "config": [
+    {
+      "section": "General",
+      "key": "Enabled",
+      "default": "true",
+      "description": "Enabled"
+    },
+    {
+      "section": "General",
+      "key": "Notifications",
+      "default": "true",
+      "description": "Notifications"
+    },
+    {
+      "section": "General",
+      "key": "DetectOrdinaryFires",
+      "default": "true",
+      "description": "DetectOrdinaryFires"
+    },
+    {
+      "section": "General",
+      "key": "StatusHud",
+      "default": "false",
+      "description": "Status banner shown from the start (otherwise Shift+Y)."
+    },
+    {
+      "section": "Keys",
+      "key": "Apocalypse",
+      "default": "P",
+      "description": "U, O, I are avoided: HumanTrafficAI uses them. Z = ChaosGangWar."
+    },
+    {
+      "section": "Keys",
+      "key": "Director",
+      "default": "H",
+      "description": "U, O, I are avoided: HumanTrafficAI uses them. Z = ChaosGangWar."
+    },
+    {
+      "section": "Keys",
+      "key": "Quality",
+      "default": "M",
+      "description": "U, O, I are avoided: HumanTrafficAI uses them. Z = ChaosGangWar."
+    },
+    {
+      "section": "Keys",
+      "key": "StatusHud",
+      "default": "O",
+      "description": "U, O, I are avoided: HumanTrafficAI uses them. Z = ChaosGangWar."
+    },
+    {
+      "section": "Keys",
+      "key": "Scenario",
+      "default": "V",
+      "description": "U, O, I are avoided: HumanTrafficAI uses them. Z = ChaosGangWar."
+    },
+    {
+      "section": "Quality",
+      "key": "Profile",
+      "default": "ULTRA",
+      "description": "LOW / MEDIUM / HIGH / ULTRA = fixed level, never changed."
+    },
+    {
+      "section": "Quality",
+      "key": "AutoStartLevel",
+      "default": "MEDIUM",
+      "description": "LOW / MEDIUM / HIGH / ULTRA = fixed level, never changed."
+    },
+    {
+      "section": "Quality",
+      "key": "AutoMaxLevel",
+      "default": "ULTRA",
+      "description": "LOW / MEDIUM / HIGH / ULTRA = fixed level, never changed."
+    },
+    {
+      "section": "Quality",
+      "key": "AutoMinFps",
+      "default": "26",
+      "description": "Above AutoGoodFps for 12 s: one level up."
+    },
+    {
+      "section": "Quality",
+      "key": "AutoGoodFps",
+      "default": "42",
+      "description": "Above AutoGoodFps for 12 s: one level up."
+    },
+    {
+      "section": "Quality",
+      "key": "AdaptiveScanIntervals",
+      "default": "false",
+      "description": "V4: spaces out background scans in LOW / MEDIUM, without delaying safety or cleanup."
+    },
+    {
+      "section": "Wildfire",
+      "key": "Realistic",
+      "default": "true",
+      "description": "V5 REAL FIRE: the front advances at the real rate of spread (Rothermel model) depending on what burns underneath (grass fast, brush, forest slow; asphalt, concrete, sand, water = firebreaks), the s..."
+    },
+    {
+      "section": "Inferno",
+      "key": "TitanFastSpread",
+      "default": "true",
+      "description": "TitanFastSpread"
+    },
+    {
+      "section": "Inferno",
+      "key": "LifetimeSeconds",
+      "default": "240",
+      "description": "LifetimeSeconds"
+    },
+    {
+      "section": "Inferno",
+      "key": "GrowIntervalMs",
+      "default": "105",
+      "description": "GrowIntervalMs"
+    },
+    {
+      "section": "Inferno",
+      "key": "SpreadChancePercent",
+      "default": "100",
+      "description": "SpreadChancePercent"
+    },
+    {
+      "section": "Inferno",
+      "key": "SpreadStepMeters",
+      "default": "29.0",
+      "description": "SpreadStepMeters"
+    },
+    {
+      "section": "Inferno",
+      "key": "MaxSpreadRadiusMeters",
+      "default": "285.0",
+      "description": "MaxSpreadRadiusMeters"
+    },
+    {
+      "section": "Inferno",
+      "key": "FireChildren",
+      "default": "6",
+      "description": "Native children per fire (6; 7 in CHAOS; capped by the quality level)."
+    },
+    {
+      "section": "Inferno",
+      "key": "SmartRenew",
+      "default": "true",
+      "description": "false = V2.4: every flame is deleted/recreated every RenewIntervalMs."
+    },
+    {
+      "section": "Inferno",
+      "key": "RenewIntervalMs",
+      "default": "5200",
+      "description": "false = V2.4: every flame is deleted/recreated every RenewIntervalMs."
+    },
+    {
+      "section": "Inferno",
+      "key": "HeatRisePerSecond",
+      "default": "0.50",
+      "description": "Speed of the stages: ignition > growth > inferno. 0.035 = inferno in ~20 s."
+    },
+    {
+      "section": "Inferno",
+      "key": "HeatFallPerSecond",
+      "default": "0.03",
+      "description": "Speed of the stages: ignition > growth > inferno. 0.035 = inferno in ~20 s."
+    },
+    {
+      "section": "Inferno",
+      "key": "WindDrivenSpread",
+      "default": "true",
+      "description": "The fire spreads mostly in the wind direction."
+    },
+    {
+      "section": "Inferno",
+      "key": "FirestormMerge",
+      "default": "true",
+      "description": "Two nearby infernos merge into a firestorm."
+    },
+    {
+      "section": "Vehicles",
+      "key": "DetectBurningVehicles",
+      "default": "true",
+      "description": "DetectBurningVehicles"
+    },
+    {
+      "section": "Vehicles",
+      "key": "ChainReaction",
+      "default": "true",
+      "description": "ChainReaction"
+    },
+    {
+      "section": "Vehicles",
+      "key": "CatchFireNearFlamesMeters",
+      "default": "24.0",
+      "description": "CatchFireNearFlamesMeters"
+    },
+    {
+      "section": "Vehicles",
+      "key": "ProtectPlayerVehicle",
+      "default": "true",
+      "description": "ProtectPlayerVehicle"
+    },
+    {
+      "section": "Vehicles",
+      "key": "StagedDamage",
+      "default": "true",
+      "description": "Bursting tyres, alarm, windows, bonnet as the stages go by."
+    },
+    {
+      "section": "Vehicles",
+      "key": "Explosions",
+      "default": "true",
+      "description": "Vehicle explosion after a time in inferno (faster in CHAOS/APOCALYPSE)."
+    },
+    {
+      "section": "World",
+      "key": "OccupantsBailOut",
+      "default": "true",
+      "description": "Occupants jump out of a vehicle that catches fire."
+    },
+    {
+      "section": "World",
+      "key": "PedsFlee",
+      "default": "true",
+      "description": "Pedestrians and drivers flee the heat; very close, drivers abandon their car."
+    },
+    {
+      "section": "World",
+      "key": "Bystanders",
+      "default": "true",
+      "description": "At a safe distance, a few passers-by stop and film."
+    },
+    {
+      "section": "World",
+      "key": "TrafficStopZones",
+      "default": "true",
+      "description": "EXPERIMENTAL: traffic stops before a fire (speed zone on the roads)."
+    },
+    {
+      "section": "World",
+      "key": "TrafficZoneSpeed",
+      "default": "0.0",
+      "description": "EXPERIMENTAL: traffic stops before a fire (speed zone on the roads)."
+    },
+    {
+      "section": "World",
+      "key": "FireBrigadeDispatch",
+      "default": "true",
+      "description": "EXPERIMENTAL: calls the game's fire brigade to infernos. Set false if it conflicts with SixStarResponse."
+    },
+    {
+      "section": "World",
+      "key": "MaxFireBrigadeCalls",
+      "default": "2",
+      "description": "EXPERIMENTAL: calls the game's fire brigade to infernos. Set false if it conflicts with SixStarResponse."
+    },
+    {
+      "section": "Detection",
+      "key": "OrdinaryScanRadiusMeters",
+      "default": "90.0",
+      "description": "OrdinaryScanRadiusMeters"
+    },
+    {
+      "section": "Detection",
+      "key": "VehicleScanRadiusMeters",
+      "default": "140.0",
+      "description": "VehicleScanRadiusMeters"
+    },
+    {
+      "section": "Detection",
+      "key": "OrdinaryScanIntervalMs",
+      "default": "60",
+      "description": "OrdinaryScanIntervalMs"
+    },
+    {
+      "section": "Detection",
+      "key": "VehicleScanIntervalMs",
+      "default": "90",
+      "description": "VehicleScanIntervalMs"
+    },
+    {
+      "section": "Performance",
+      "key": "MaxClusters",
+      "default": "14",
+      "description": "NORMAL profile (N key)."
+    },
+    {
+      "section": "Performance",
+      "key": "MaxFireNodes",
+      "default": "190",
+      "description": "NORMAL profile (N key)."
+    },
+    {
+      "section": "Performance",
+      "key": "MaxNodesPerCluster",
+      "default": "45",
+      "description": "NORMAL profile (N key)."
+    },
+    {
+      "section": "Performance",
+      "key": "MaxGroundClusters",
+      "default": "5",
+      "description": "NORMAL profile (N key)."
+    },
+    {
+      "section": "Performance",
+      "key": "MaxNodesPerGroundCluster",
+      "default": "24",
+      "description": "NORMAL profile (N key)."
+    },
+    {
+      "section": "Performance",
+      "key": "VehicleReserveNodes",
+      "default": "52",
+      "description": "NORMAL profile (N key)."
+    },
+    {
+      "section": "Performance",
+      "key": "UnloadDistanceMeters",
+      "default": "340.0",
+      "description": "NORMAL profile (N key)."
+    },
+    {
+      "section": "Performance",
+      "key": "MaxPulseRefreshPerTick",
+      "default": "12",
+      "description": "NORMAL profile (N key)."
+    },
+    {
+      "section": "Chaos",
+      "key": "MaxFireNodes",
+      "default": "380",
+      "description": "CHAOS profile (Shift+N), also used by APOCALYPSE."
+    },
+    {
+      "section": "Chaos",
+      "key": "MaxClusters",
+      "default": "32",
+      "description": "CHAOS profile (Shift+N), also used by APOCALYPSE."
+    },
+    {
+      "section": "Chaos",
+      "key": "MaxNodesPerCluster",
+      "default": "55",
+      "description": "CHAOS profile (Shift+N), also used by APOCALYPSE."
+    },
+    {
+      "section": "Chaos",
+      "key": "MaxGroundClusters",
+      "default": "8",
+      "description": "CHAOS profile (Shift+N), also used by APOCALYPSE."
+    },
+    {
+      "section": "Chaos",
+      "key": "MaxNodesPerGroundCluster",
+      "default": "28",
+      "description": "CHAOS profile (Shift+N), also used by APOCALYPSE."
+    },
+    {
+      "section": "Chaos",
+      "key": "VehicleReserveNodes",
+      "default": "115",
+      "description": "CHAOS profile (Shift+N), also used by APOCALYPSE."
+    },
+    {
+      "section": "Chaos",
+      "key": "MaxPulseRefreshPerTick",
+      "default": "24",
+      "description": "CHAOS profile (Shift+N), also used by APOCALYPSE."
+    },
+    {
+      "section": "Chaos",
+      "key": "VehicleScanIntervalMs",
+      "default": "90",
+      "description": "CHAOS profile (Shift+N), also used by APOCALYPSE."
+    },
+    {
+      "section": "Chaos",
+      "key": "OrdinaryScanIntervalMs",
+      "default": "60",
+      "description": "CHAOS profile (Shift+N), also used by APOCALYPSE."
+    },
+    {
+      "section": "Chaos",
+      "key": "GroundScanRadiusMeters",
+      "default": "900.0",
+      "description": "CHAOS profile (Shift+N), also used by APOCALYPSE."
+    },
+    {
+      "section": "Chaos",
+      "key": "UnloadDistanceMeters",
+      "default": "2300.0",
+      "description": "CHAOS profile (Shift+N), also used by APOCALYPSE."
+    },
+    {
+      "section": "FX",
+      "key": "ScaleMultiplier",
+      "default": "2.0",
+      "description": "Multiplies the size of all the mod's particles (0.3 to 2.0). FPS rescue: 0.6."
+    },
+    {
+      "section": "FX",
+      "key": "FireLight",
+      "default": "true",
+      "description": "Flickering orange light on the scenery around fires (night, or APOCALYPSE)."
+    },
+    {
+      "section": "FX",
+      "key": "FireLightIntensity",
+      "default": "3.5",
+      "description": "Flickering orange light on the scenery around fires (night, or APOCALYPSE)."
+    },
+    {
+      "section": "FX",
+      "key": "CameraShake",
+      "default": "true",
+      "description": "Game camera shake during explosions and firestorms."
+    },
+    {
+      "section": "FX",
+      "key": "Flame",
+      "default": "true",
+      "description": "Visual layers. false = layer never created."
+    },
+    {
+      "section": "FX",
+      "key": "Column",
+      "default": "true",
+      "description": "Visual layers. false = layer never created."
+    },
+    {
+      "section": "FX",
+      "key": "LowSmoke",
+      "default": "true",
+      "description": "Visual layers. false = layer never created."
+    },
+    {
+      "section": "FX",
+      "key": "Crown",
+      "default": "true",
+      "description": "Visual layers. false = layer never created."
+    },
+    {
+      "section": "FX",
+      "key": "Embers",
+      "default": "true",
+      "description": "Visual layers. false = layer never created."
+    },
+    {
+      "section": "FX",
+      "key": "Haze",
+      "default": "true",
+      "description": "Visual layers. false = layer never created."
+    },
+    {
+      "section": "FX",
+      "key": "FlameWall",
+      "default": "true",
+      "description": "Visual layers. false = layer never created."
+    },
+    {
+      "section": "FX",
+      "key": "Firestorm",
+      "default": "true",
+      "description": "Visual layers. false = layer never created."
+    },
+    {
+      "section": "FX",
+      "key": "NormalFlameScale",
+      "default": "9.0",
+      "description": "Size of each layer in NORMAL then in CHAOS/APOCALYPSE (at HIGH level)."
+    },
+    {
+      "section": "FX",
+      "key": "ChaosFlameScale",
+      "default": "14.0",
+      "description": "Size of each layer in NORMAL then in CHAOS/APOCALYPSE (at HIGH level)."
+    },
+    {
+      "section": "FX",
+      "key": "NormalColumnScale",
+      "default": "8.0",
+      "description": "Size of each layer in NORMAL then in CHAOS/APOCALYPSE (at HIGH level)."
+    },
+    {
+      "section": "FX",
+      "key": "ChaosColumnScale",
+      "default": "13.0",
+      "description": "Size of each layer in NORMAL then in CHAOS/APOCALYPSE (at HIGH level)."
+    },
+    {
+      "section": "FX",
+      "key": "NormalLowSmokeScale",
+      "default": "8.5",
+      "description": "Size of each layer in NORMAL then in CHAOS/APOCALYPSE (at HIGH level)."
+    },
+    {
+      "section": "FX",
+      "key": "ChaosLowSmokeScale",
+      "default": "13.0",
+      "description": "Size of each layer in NORMAL then in CHAOS/APOCALYPSE (at HIGH level)."
+    },
+    {
+      "section": "FX",
+      "key": "NormalCrownScale",
+      "default": "15.0",
+      "description": "Size of each layer in NORMAL then in CHAOS/APOCALYPSE (at HIGH level)."
+    },
+    {
+      "section": "FX",
+      "key": "ChaosCrownScale",
+      "default": "22.0",
+      "description": "Size of each layer in NORMAL then in CHAOS/APOCALYPSE (at HIGH level)."
+    },
+    {
+      "section": "FX",
+      "key": "NormalEmbersScale",
+      "default": "5.0",
+      "description": "Size of each layer in NORMAL then in CHAOS/APOCALYPSE (at HIGH level)."
+    },
+    {
+      "section": "FX",
+      "key": "ChaosEmbersScale",
+      "default": "7.0",
+      "description": "Size of each layer in NORMAL then in CHAOS/APOCALYPSE (at HIGH level)."
+    },
+    {
+      "section": "FX",
+      "key": "NormalHazeScale",
+      "default": "5.0",
+      "description": "Size of each layer in NORMAL then in CHAOS/APOCALYPSE (at HIGH level)."
+    },
+    {
+      "section": "FX",
+      "key": "ChaosHazeScale",
+      "default": "8.0",
+      "description": "Size of each layer in NORMAL then in CHAOS/APOCALYPSE (at HIGH level)."
+    },
+    {
+      "section": "FX",
+      "key": "NormalFlameWallScale",
+      "default": "9.0",
+      "description": "Size of each layer in NORMAL then in CHAOS/APOCALYPSE (at HIGH level)."
+    },
+    {
+      "section": "FX",
+      "key": "ChaosFlameWallScale",
+      "default": "13.0",
+      "description": "Size of each layer in NORMAL then in CHAOS/APOCALYPSE (at HIGH level)."
+    },
+    {
+      "section": "FX",
+      "key": "NormalFirestormScale",
+      "default": "16.0",
+      "description": "Size of each layer in NORMAL then in CHAOS/APOCALYPSE (at HIGH level)."
+    },
+    {
+      "section": "FX",
+      "key": "ChaosFirestormScale",
+      "default": "26.0",
+      "description": "Size of each layer in NORMAL then in CHAOS/APOCALYPSE (at HIGH level)."
+    },
+    {
+      "section": "Effects",
+      "key": "Flame",
+      "default": "core:ent_amb_fbi_fire_lg, core:ent_ray_heli_aprtmnt_l_fire, core:ent_amb_fire_gaswork",
+      "description": "All these names exist in the public GTA V PTFX dump."
+    },
+    {
+      "section": "Effects",
+      "key": "Column",
+      "default": "core:ent_amb_smoke_factory, core:ent_amb_smoke_general, core:exp_grd_bzgas_smoke",
+      "description": "All these names exist in the public GTA V PTFX dump."
+    },
+    {
+      "section": "Effects",
+      "key": "LowSmoke",
+      "default": "core:ent_amb_fbi_smoke_land_hvy, core:ent_amb_fbi_smoke_linger_hvy, core:ent_amb_smoke_general",
+      "description": "All these names exist in the public GTA V PTFX dump."
+    },
+    {
+      "section": "Effects",
+      "key": "Crown",
+      "default": "core:ent_amb_smoke_foundry, core:ent_ray_paleto_gas_plume_amb, core:ent_amb_smoke_general",
+      "description": "All these names exist in the public GTA V PTFX dump."
+    },
+    {
+      "section": "Effects",
+      "key": "Embers",
+      "default": "core:ent_ray_heli_aprtmnt_embers, core:ent_amb_fbi_cinder, core:sp_foundry_sparks",
+      "description": "All these names exist in the public GTA V PTFX dump."
+    },
+    {
+      "section": "Effects",
+      "key": "Haze",
+      "default": "core:ent_amb_foundry_heat_haze, core:ent_amb_vent_haze_lg",
+      "description": "All these names exist in the public GTA V PTFX dump."
+    },
+    {
+      "section": "Effects",
+      "key": "FlameWall",
+      "default": "core:ent_amb_fbi_fire_wall_lg, core:ent_ray_heli_aprtmnt_h_fire",
+      "description": "All these names exist in the public GTA V PTFX dump."
+    },
+    {
+      "section": "Effects",
+      "key": "Firestorm",
+      "default": "scr_trevor3:scr_trev3_trailer_plume, core:ent_ray_paleto_gas_plume_amb, core:ent_amb_smoke_foundry",
+      "description": "All these names exist in the public GTA V PTFX dump."
+    },
+    {
+      "section": "Apocalypse",
+      "key": "Enabled",
+      "default": "true",
+      "description": "Enabled"
+    },
+    {
+      "section": "Apocalypse",
+      "key": "PhaseSeconds",
+      "default": "60",
+      "description": "Length of each phase: 1 EMBERS, 2 SPREAD, 3 FIRE RAIN, 4 APOCALYPSE (endless)."
+    },
+    {
+      "section": "Apocalypse",
+      "key": "PlayerSafeRadiusMeters",
+      "default": "18.0",
+      "description": "No APOCALYPSE blaze or impact closer than this distance to the player."
+    },
+    {
+      "section": "Apocalypse",
+      "key": "DarkSky",
+      "default": "true",
+      "description": "Overcast sky without rain during the mode (original weather restored at the end)."
+    },
+    {
+      "section": "Apocalypse",
+      "key": "SkyTint",
+      "default": "true",
+      "description": "Image tint (game timecycle modifier), getting stronger."
+    },
+    {
+      "section": "Apocalypse",
+      "key": "SkyTintModifier",
+      "default": "REDMIST",
+      "description": "Image tint (game timecycle modifier), getting stronger."
+    },
+    {
+      "section": "Apocalypse",
+      "key": "SkyTintStrength",
+      "default": "0.55",
+      "description": "Image tint (game timecycle modifier), getting stronger."
+    },
+    {
+      "section": "Apocalypse",
+      "key": "Blackout",
+      "default": "true",
+      "description": "Phase 4: city lighting cut (vehicle headlights stay on)."
+    },
+    {
+      "section": "Apocalypse",
+      "key": "FireRain",
+      "default": "true",
+      "description": "Phases 3 and 4: projectiles falling from the sky + explosion + new blaze."
+    },
+    {
+      "section": "Apocalypse",
+      "key": "FireRainExplosionType",
+      "default": "9",
+      "description": "GTA explosion type on impact (9 = petrol pump, 7 = car, 3 = molotov)."
+    },
+    {
+      "section": "Director",
+      "key": "Enabled",
+      "default": "true",
+      "description": "Enabled"
+    },
+    {
+      "section": "Director",
+      "key": "ShotSeconds",
+      "default": "7",
+      "description": "ShotSeconds"
+    },
+    {
+      "section": "Director",
+      "key": "Letterbox",
+      "default": "true",
+      "description": "Cinema black bars."
+    },
+    {
+      "section": "Director",
+      "key": "SlowMotionOnExplosions",
+      "default": "true",
+      "description": "1.7 s slow motion when a vehicle explodes or an impact happens during filming."
+    },
+    {
+      "section": "Director",
+      "key": "PlayerInvincibleWhileFilming",
+      "default": "true",
+      "description": "The player no longer sees their character during filming: they are protected."
+    },
+    {
+      "section": "Scenario",
+      "key": "Enabled",
+      "default": "true",
+      "description": "Shift+V starts/stops a sequence; N / Shift+N / Shift+B / Shift+L cuts it cleanly."
+    },
+    {
+      "section": "Scenario",
+      "key": "Seed",
+      "default": "0",
+      "description": "0 = new seed each session; non-zero value = reproduces the placements/timings of the cues."
+    },
+    {
+      "section": "Scenario",
+      "key": "DurationSeconds",
+      "default": "180",
+      "description": "0 = new seed each session; non-zero value = reproduces the placements/timings of the cues."
+    },
+    {
+      "section": "Scenario",
+      "key": "CueIntervalSeconds",
+      "default": "9",
+      "description": "0 = new seed each session; non-zero value = reproduces the placements/timings of the cues."
+    },
+    {
+      "section": "Scenario",
+      "key": "VehicleEvents",
+      "default": "true",
+      "description": "0 = new seed each session; non-zero value = reproduces the placements/timings of the cues."
+    },
+    {
+      "section": "Scenario",
+      "key": "CleanupOnStop",
+      "default": "true",
+      "description": "On stop, removes the blazes created during STORY (including their spread), not earlier blazes."
+    }
+  ],
+  "bus": {
+    "publishes": [],
+    "reads": []
+  },
+  "tests": {
+    "count": 51,
+    "bench": "tests/LogicTests.cs",
+    "what": "Pure logic: fire stage machine and life cycle, quality governor, PTFX back-off and budget split, admission of new fires, seeded story planner, scan policy, Rothermel spread."
+  },
+  "stats": {
+    "cs_lines": 3075,
+    "source_files": 12
+  },
+  "status": {
+    "level": "field-tested",
+    "evidence": "InfernoPulseChaos.log has 396 lines over six days (2026-11-09 to 2026-11-15) with fire clusters, nodes and pulses counted per minute and no errors logged."
+  },
+  "compat": {
+    "legacy": "supported",
+    "enhanced_compile": "ok",
+    "enhanced_runtime": "untested"
+  },
+  "player_safety": "Shield.cs makes the player and the current car fire- and explosion-proof while one of the mod's fires is within its radius plus 40 m (or meteors fall), extinguishes the player, and clears proofs only if the mod set them. Fire rain uses owner 0 so no wanted level is caused.",
+  "limitations": [
+    "Tests cover pure logic; the game-world simulation used during development is not published",
+    "The game may refuse some particle effects; fallbacks and back-off handle it",
+    "Traffic stop zones and fire brigade dispatch are experimental",
+    "The shipped default INI uses the ULTRA profile"
+  ],
+  "roadmap": [
+    "More in-game tuning of the real-fire spread rates",
+    "Enhanced SHVDN runtime test"
+  ],
+  "history": [
+    {
+      "date": "2026-11-09",
+      "event": "InfernoPulse Legacy V1, Chaos V2 to V2.3 and Cinematic V2.4 / V3.0 folders created"
+    },
+    {
+      "date": "2026-11-10",
+      "event": "Cinematic V4.0 (Story Director) project and release folders created"
+    },
+    {
+      "date": "2026-11-11",
+      "event": "TITAN preset V4.1 backup, TITAN fire V2 and storm V3 patch reports"
+    },
+    {
+      "date": "2026-11-14",
+      "event": "Refactoring build (V5 real fire); project ini updated"
+    },
+    {
+      "date": "2026-11-15",
+      "event": "Last offline verification report and DLL build (51 logic tests)"
+    }
+  ],
+  "human_contributions": [
+    "The project owner set the rule that fires, explosions and burning cars hurt NPCs only (Shield.cs)",
+    "The project owner asked for the TITAN preset (faster, denser fire) and a shared emergency stop key with FuelShock",
+    "The project owner reported stutter on integrated graphics, which led to smart renew, budgets and the quality governor",
+    "The project owner avoided keys used by other mods (U/O/I for HumanTrafficAI, Z for ChaosGangWar)"
+  ],
+  "source_matched": "InfernoPulseChaos.dll in the CINEMATIC_V40 project folder has the same SHA-256 as the one kept in the profile manager's Desactives folder (3EA9BE52...); the older V40_RELEASE and TITAN V3 copies differ",
+  "excluded": [
+    "Compiled DLLs, installer/rollback scripts, BACKUP_* folders and patch files (V40_PATCH, APPLY_TITAN_V41)",
+    "French documentation (LIS_MOI, AUDIT, CHANGELOG, TEST_REPORT)",
+    "tests/GtaStub.cs and the simulation harness (development-only fake GTA world)"
+  ]
+}

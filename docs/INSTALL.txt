@@ -1,0 +1,33 @@
+InfernoPulse Cinematic 1.0.0 - install
+
+Fires that ignite, rage and spread with wind and terrain, with a cinematic camera
+
+REQUIREMENTS (GTA V Legacy, story mode)
+  - ScriptHookV matching your game build
+  - ScriptHookVDotNet 3 3.7.0 nightly (built against nightly.188)
+
+INSTALL
+  1. Right-click the zip > Properties > Unblock, then extract it.
+  2. Copy the "scripts" folder into your GTA V folder (next to GTA5.exe). It adds:
+     scripts/InfernoPulseChaos.dll
+     scripts/InfernoPulseChaos.ini
+  3. Start story mode.
+
+CONTROLS
+  N                      NORMAL mode (also re-enables the mod)
+  Shift+N                CHAOS mode: all loaded vehicles in the streamed world
+  Shift+K                Ground fire demo in front of the player
+  Shift+J                Vehicle fire demo
+  Shift+P                APOCALYPSE mode on/off
+  Shift+H                Cinematic camera on/off
+  Shift+V                STORY DIRECTOR scenario start/stop
+  Shift+M                Cycle quality: AUTO, LOW, MEDIUM, HIGH, ULTRA
+  Shift+O                Status banner (fires, FX, fps)
+  Shift+L                Mod on/off with full clean-up
+  Delete                 Emergency stop (shared with FuelShock)
+
+UNINSTALL
+  Delete the files above (plus the .log / state files the mod created next to them).
+
+Never use script mods in GTA Online.
+Docs, source and bug reports: https://github.com/martzloffeyden-hub/GTA-INFERNOPULSE
